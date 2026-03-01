@@ -1,0 +1,55 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${SF_AGENT_OTLP_LISTEN}
+      http:
+        endpoint: ${SF_AGENT_OTLP_HTTP_LISTEN}
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+  batch:
+    timeout: 1s
+    send_batch_size: 1024
+  resource:
+    attributes:
+      - key: service.namespace
+        value: ${SF_SERVICE_NAMESPACE}
+        action: upsert
+      - key: deployment.environment
+        value: ${SF_ENVIRONMENT}
+        action: upsert
+      - key: cluster
+        value: ${SF_CLUSTER}
+        action: upsert
+      - key: node_id
+        value: ${SF_NODE_ID}
+        action: upsert
+
+exporters:
+  otlp/gateway:
+    endpoint: ${SF_GATEWAY_OTLP_ENDPOINT}
+    tls:
+      insecure: ${SF_GATEWAY_OTLP_INSECURE}
+    sending_queue:
+      enabled: true
+      queue_size: 2048
+    retry_on_failure:
+      enabled: true
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlp/gateway]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlp/gateway]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlp/gateway]

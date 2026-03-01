@@ -1,0 +1,23 @@
+profile: sumologic-honeycomb
+
+logs:
+  backend: sumologic
+  endpoint: ${SF_SUMO_HTTP_ENDPOINT}
+  auth:
+    header: Authorization
+    value: Bearer ${SF_SUMO_TOKEN}
+
+traces:
+  backend: honeycomb
+  endpoint: ${SF_HONEYCOMB_OTLP_ENDPOINT}
+  auth:
+    header: x-honeycomb-team
+    value: ${SF_HONEYCOMB_API_KEY}
+  dataset_header:
+    key: x-honeycomb-dataset
+    value: ${SF_HONEYCOMB_DATASET}
+
+metrics:
+  backend: prometheus
+  endpoint: ${SF_PROM_REMOTE_WRITE_ENDPOINT}
+  scrape_exporter: true

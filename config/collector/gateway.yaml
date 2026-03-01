@@ -1,0 +1,71 @@
+extensions:
+  health_check: {}
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${SF_GATEWAY_OTLP_LISTEN}
+      http:
+        endpoint: ${SF_GATEWAY_OTLP_HTTP_LISTEN}
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+  batch:
+    timeout: 1s
+    send_batch_size: 2048
+
+exporters:
+  # Local disk profile exporters
+  loki/local:
+    endpoint: ${SF_LOKI_ENDPOINT}
+  otlp/tempo_local:
+    endpoint: ${SF_TEMPO_ENDPOINT}
+    tls:
+      insecure: ${SF_TEMPO_INSECURE}
+  prometheusremotewrite/local:
+    endpoint: ${SF_PROM_REMOTE_WRITE_ENDPOINT}
+
+  # Hosted profile exporters
+  otlphttp/honeycomb:
+    endpoint: ${SF_HONEYCOMB_OTLP_ENDPOINT}
+    headers:
+      x-honeycomb-team: ${SF_HONEYCOMB_API_KEY}
+      x-honeycomb-dataset: ${SF_HONEYCOMB_DATASET}
+  otlphttp/sumo_logs:
+    endpoint: ${SF_SUMO_HTTP_ENDPOINT}
+    headers:
+      Authorization: Bearer ${SF_SUMO_TOKEN}
+  prometheusremotewrite/hosted:
+    endpoint: ${SF_PROM_REMOTE_WRITE_ENDPOINT}
+
+service:
+  extensions: [health_check]
+  pipelines:
+    logs/local:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [loki/local]
+    traces/local:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo_local]
+    metrics/local:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheusremotewrite/local]
+
+    logs/hosted:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/sumo_logs]
+    traces/hosted:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/honeycomb]
+    metrics/hosted:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheusremotewrite/hosted]

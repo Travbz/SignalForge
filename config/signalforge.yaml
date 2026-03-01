@@ -1,0 +1,28 @@
+version: v1
+
+service:
+  name: SignalForge
+  namespace: mission-control
+  environment: ${SF_ENVIRONMENT}
+  cluster: ${SF_CLUSTER}
+  node_id: ${SF_NODE_ID}
+
+telemetry:
+  # Select one of:
+  # - local-disk
+  # - sumologic-honeycomb
+  profile: ${SF_TELEMETRY_PROFILE}
+
+  # Shared OTLP routing between collectors.
+  otlp:
+    protocol: grpc
+    agent_listen: ${SF_AGENT_OTLP_LISTEN}
+    gateway_listen: ${SF_GATEWAY_OTLP_LISTEN}
+    gateway_endpoint: ${SF_GATEWAY_OTLP_ENDPOINT}
+
+  # Collector behavior defaults.
+  processing:
+    batch_timeout: 1s
+    send_batch_size: 1024
+    memory_limit_mib: 256
+    retry_enabled: true

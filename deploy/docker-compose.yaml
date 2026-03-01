@@ -1,0 +1,49 @@
+services:
+  signalforge-gateway:
+    image: otel/opentelemetry-collector-contrib:0.108.0
+    container_name: signalforge-gateway
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/gateway.yaml"]
+    environment:
+      SF_GATEWAY_OTLP_LISTEN: ${SF_GATEWAY_OTLP_LISTEN}
+      SF_GATEWAY_OTLP_HTTP_LISTEN: ${SF_GATEWAY_OTLP_HTTP_LISTEN}
+      SF_LOKI_ENDPOINT: ${SF_LOKI_ENDPOINT}
+      SF_TEMPO_ENDPOINT: ${SF_TEMPO_ENDPOINT}
+      SF_TEMPO_INSECURE: ${SF_TEMPO_INSECURE}
+      SF_PROM_REMOTE_WRITE_ENDPOINT: ${SF_PROM_REMOTE_WRITE_ENDPOINT}
+      SF_HONEYCOMB_OTLP_ENDPOINT: ${SF_HONEYCOMB_OTLP_ENDPOINT}
+      SF_HONEYCOMB_API_KEY: ${SF_HONEYCOMB_API_KEY}
+      SF_HONEYCOMB_DATASET: ${SF_HONEYCOMB_DATASET}
+      SF_SUMO_HTTP_ENDPOINT: ${SF_SUMO_HTTP_ENDPOINT}
+      SF_SUMO_TOKEN: ${SF_SUMO_TOKEN}
+    volumes:
+      - ../config/collector/gateway.yaml:/etc/otelcol-contrib/gateway.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "13133:13133"
+    depends_on:
+      - loki
+      - tempo
+
+  loki:
+    image: grafana/loki:2.9.8
+    container_name: signalforge-loki
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - ${SF_STORAGE_ROOT}/loki:/loki
+    ports:
+      - "3100:3100"
+
+  tempo:
+    image: grafana/tempo:2.5.0
+    container_name: signalforge-tempo
+    restart: unless-stopped
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ${SF_STORAGE_ROOT}/tempo:/var/tempo
+      - ./tempo.yaml:/etc/tempo.yaml:ro
+    ports:
+      - "3200:3200"
+

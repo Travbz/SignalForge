@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  yaml-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ibiqlik/action-yamllint@v3
+        with:
+          file_or_dir: .
+          config_file: .yamllint.yaml
+
+  no-toml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure repository is YAML-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find . -type f -name '*.toml' | grep -q .; then
+            echo "Found TOML files, expected YAML-only configuration."
+            find . -type f -name '*.toml'
+            exit 1
+          fi

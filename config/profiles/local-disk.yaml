@@ -1,0 +1,22 @@
+profile: local-disk
+
+logs:
+  backend: loki
+  endpoint: ${SF_LOKI_ENDPOINT}
+  retention_days: 14
+
+traces:
+  backend: tempo
+  endpoint: ${SF_TEMPO_ENDPOINT}
+  retention_days: 7
+
+metrics:
+  backend: prometheus
+  endpoint: ${SF_PROM_REMOTE_WRITE_ENDPOINT}
+  scrape_exporter: true
+
+storage:
+  root_path: ${SF_STORAGE_ROOT}
+  logs_path: ${SF_STORAGE_ROOT}/loki
+  traces_path: ${SF_STORAGE_ROOT}/tempo
+  metrics_path: ${SF_STORAGE_ROOT}/prometheus
